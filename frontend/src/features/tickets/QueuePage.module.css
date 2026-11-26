@@ -1,0 +1,223 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.titles {
+  display: grid;
+  gap: 6px;
+}
+
+.title {
+  font-size: var(--text-xl);
+  outline: none;
+}
+
+.subtitle {
+  max-width: 60ch;
+  color: var(--ink-2);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.filters {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--sunken);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: var(--text-s);
+  font-weight: 500;
+  color: var(--ink-2);
+  transition:
+    background-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.filter:hover {
+  color: var(--ink);
+}
+
+.filter[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1), 0 0 0 1px var(--line);
+}
+
+.refresh {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.updated {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.stale {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-s);
+  color: var(--risk-ink);
+}
+
+.list {
+  overflow: hidden;
+}
+
+.list ol > li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* Linha: no celular, título, etiquetas e prazo empilhados. */
+.row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'main main main chev'
+    'priority status assignee chev'
+    'sla sla sla sla';
+  align-items: center;
+  gap: 10px 14px;
+  padding: 16px var(--space-4);
+}
+
+.columns {
+  display: none;
+}
+
+.item {
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration) var(--ease-out);
+}
+
+.item:hover {
+  background: oklch(0.975 0.005 250);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+  border-radius: 0;
+}
+
+.main {
+  grid-area: main;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ticketTitle {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.item:hover .ticketTitle {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.meta {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.sla {
+  grid-area: sla;
+}
+
+.priority {
+  grid-area: priority;
+}
+
+.status {
+  grid-area: status;
+}
+
+.assignee {
+  grid-area: assignee;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevron {
+  grid-area: chev;
+  color: var(--ink-3);
+  transition:
+    transform var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.item:hover .chevron {
+  color: var(--ink);
+  transform: translateX(2px);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+@media (min-width: 880px) {
+  .row {
+    grid-template-columns: 220px minmax(0, 1fr) 96px 136px 24px;
+    grid-template-areas: 'sla main priority status chev';
+    gap: var(--space-5);
+    padding: 16px var(--space-5);
+  }
+
+  .row.agent {
+    grid-template-columns: 220px minmax(0, 1fr) 96px 136px 120px 24px;
+    grid-template-areas: 'sla main priority status assignee chev';
+  }
+
+  .columns {
+    display: grid;
+    padding-top: 11px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--line);
+    background: var(--sunken);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+}
