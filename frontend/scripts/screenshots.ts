@@ -29,10 +29,11 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['mob
 
   await page.getByRole('link', { name: /VPN indisponível/ }).first().click()
   const assumir = page.getByRole('button', { name: 'Assumir chamado' })
-  if (await assumir.isVisible({ timeout: 3000 }).catch(() => false)) await assumir.click()
+  if (await assumir.waitFor({ timeout: 5000 }).then(() => true, () => false)) await assumir.click()
   const gerar = page.getByRole('button', { name: 'Gerar sugestão' })
-  if (await gerar.isVisible({ timeout: 3000 }).catch(() => false)) await gerar.click()
+  if (await gerar.waitFor({ timeout: 5000 }).then(() => true, () => false)) await gerar.click()
   await page.getByRole('article', { name: 'Sugestão pendente de revisão' }).waitFor()
+  await page.waitForTimeout(800)
   await shot('03-detalhe-sugestao', true)
 
   await page.getByRole('link', { name: /Base de conhecimento/ }).first().click().catch(() => page.goto(`${BASE}/base`))
