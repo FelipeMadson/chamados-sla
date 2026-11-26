@@ -49,12 +49,52 @@ ARTICLES = [
     ),
 ]
 
-# (slug, title, priority, hours since opened, status)
+# (slug, title, description, priority, hours since opened, status)
 TICKETS = [
-    ("estourado-vpn", "VPN indisponível para o financeiro", "alta", 5, "aberto"),
-    ("risco-alta", "Impressora do setor fora da rede", "alta", 3.4, "aberto"),
-    ("risco-media", "Licença de software pendente", "media", 19, "aberto"),
-    ("no-prazo", "Monitor sem imagem na recepção", "baixa", 2, "aberto"),
+    (
+        "estourado-vpn",
+        "VPN indisponível para o financeiro",
+        (
+            "Desde o início da manhã a equipe do financeiro não conecta à VPN; "
+            "o cliente mostra tempo esgotado na autenticação."
+        ),
+        "alta",
+        5,
+        "aberto",
+    ),
+    (
+        "risco-alta",
+        "Impressora do setor fora da rede",
+        (
+            "A impressora do 2º andar some da lista de dispositivos após reiniciar "
+            "e os trabalhos ficam presos na fila."
+        ),
+        "alta",
+        3.4,
+        "aberto",
+    ),
+    (
+        "risco-media",
+        "Licença de software pendente",
+        (
+            "Nova analista precisa do editor de planilhas licenciado para fechar "
+            "o relatório mensal."
+        ),
+        "media",
+        19,
+        "aberto",
+    ),
+    (
+        "no-prazo",
+        "Monitor sem imagem na recepção",
+        (
+            "O monitor liga, mas exibe a mensagem de sem sinal; o cabo já foi "
+            "trocado de porta."
+        ),
+        "baixa",
+        2,
+        "aberto",
+    ),
 ]
 
 
@@ -62,12 +102,13 @@ def seed_tickets(db: Session, now: datetime) -> None:
     owner = db.scalar(select(User.id).where(User.login == "solicitante.demo"))
     if owner is None:
         return
-    for slug, title, priority, age, status in TICKETS:
+    for slug, title, description, priority, age, status in TICKETS:
         opened = now - timedelta(hours=age)
         ticket_id = uuid5(NAMESPACE_URL, f"chamados-sla/demo/{slug}")
         values = {
             "created": opened,
             "deadline": opened + timedelta(hours=HOURS[priority]),
+            "description": description,
         }
         db.execute(
             insert(Ticket)
@@ -75,7 +116,6 @@ def seed_tickets(db: Session, now: datetime) -> None:
                 id=ticket_id,
                 owner=owner,
                 title=title,
-                description="Exemplo fictício de chamado para demonstração.",
                 priority=priority,
                 status=status,
                 **values,
