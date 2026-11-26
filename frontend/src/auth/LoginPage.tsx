@@ -251,10 +251,11 @@ export function LoginPage() {
                 >
                   <strong>{account.label}</strong>
                   <span>{account.detail}</span>
+                  <span className={styles.fill}>{loginValue === account.login ? 'Selecionado ✓' : 'Preencher →'}</span>
                 </button>
               ))}
             </div>
-            <p className={styles.demoHint}>A senha é a definida na configuração da demonstração.</p>
+            <p className={styles.demoHint}>Clique em uma conta para preencher o usuário; a senha é a definida na configuração da demonstração.</p>
           </section>
         </div>
       </main>

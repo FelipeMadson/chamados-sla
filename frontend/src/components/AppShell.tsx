@@ -55,6 +55,7 @@ export function AppShell() {
           ))}
         </nav>
         <div className={styles.account}>
+          <span className={styles.rolePill}>{agent ? 'Atendente' : 'Solicitante'}</span>
           <div className={styles.who}>
             <span className={styles.avatar} aria-hidden="true">
               {agent ? 'AT' : 'SO'}

@@ -127,7 +127,7 @@ function TicketDetail({ id }: { id: string }) {
               <div className={styles.divider} role="presentation">
                 <span>ou escreva você mesmo</span>
               </div>
-              <ReplyComposer ticket={data} onDone={setFlash} />
+              <ReplyComposer ticket={data} onDone={setFlash} demoted={pending !== null} />
             </section>
           )}
 

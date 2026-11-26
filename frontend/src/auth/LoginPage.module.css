@@ -157,17 +157,17 @@
 }
 
 .passwordBox input {
-  padding-right: 48px;
+  padding-right: 52px;
 }
 
 .reveal {
   position: absolute;
   top: 50%;
-  right: 4px;
+  right: 0;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: var(--radius-s);
   background: transparent;
@@ -224,9 +224,14 @@
 
 .demoActive,
 .demoActive:hover {
-  border-color: var(--ink);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.demoButton .fill {
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .demoHint {

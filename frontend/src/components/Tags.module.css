@@ -164,9 +164,9 @@
 
 .track {
   position: relative;
-  height: 4px;
+  height: 5px;
   border-radius: 999px;
-  background: var(--sunken);
+  background: oklch(0.92 0.008 250);
   overflow: hidden;
 }
 

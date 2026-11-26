@@ -27,6 +27,7 @@ export default defineConfig({
     command: 'npm run build && npm run preview',
     url: `http://127.0.0.1:${PORT}/login`,
     reuseExistingServer: !process.env.CI,
+    env: { VITE_API_URL: process.env.VITE_API_URL || 'http://127.0.0.1:8000' },
     timeout: 120_000,
   },
 })

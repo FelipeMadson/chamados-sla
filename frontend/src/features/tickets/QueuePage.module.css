@@ -39,8 +39,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   background: var(--sunken);
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
 }
 
 .filter {
@@ -219,5 +218,11 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--ink-3);
+  }
+}
+
+@media (pointer: coarse), (max-width: 879px) {
+  .filter {
+    min-height: 44px;
   }
 }

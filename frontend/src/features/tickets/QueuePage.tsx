@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Inbox, Plus, RotateCw } from 'lucide-react'
 import { useAuthenticated } from '../../auth/context'
-import { STATUS_LABEL, assigneeLabel, formatDateTime, shortId } from '../../lib/format'
+import { STATUS_LABEL, assigneeLabel, countByStatus, formatDateTime, shortId } from '../../lib/format'
 import type { TicketStatus } from '../../lib/types'
 import { EmptyState, ErrorState, Skeleton } from '../../components/States'
 import { PriorityTag, SlaMeter, StatusTag } from '../../components/Tags'
@@ -30,6 +30,9 @@ export function QueuePage() {
   const status = parseStatus(params.get('status'))
   const page = parsePage(params.get('pagina'))
   const query = useTicketList(status, page)
+  const everything = useTicketList(null, 0)
+  const complete = everything.data && everything.data.length < PAGE_SIZE ? everything.data : null
+  const counts = complete ? countByStatus(complete) : null
 
   function update(next: { status?: TicketStatus | null; page?: number }) {
     const nextStatus = next.status === undefined ? status : next.status
@@ -70,7 +73,7 @@ export function QueuePage() {
             aria-pressed={status === null}
             onClick={() => update({ status: null })}
           >
-            Todos
+            Todos{complete ? ` (${complete.length})` : ''}
           </button>
           {STATUSES.map(value => (
             <button
@@ -81,6 +84,7 @@ export function QueuePage() {
               onClick={() => update({ status: value })}
             >
               {STATUS_LABEL[value]}
+              {counts ? ` (${counts[value]})` : ''}
             </button>
           ))}
         </div>

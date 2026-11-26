@@ -2,7 +2,17 @@ import type { Token } from './types'
 
 const DEFAULT_TIMEOUT_MS = 95_000
 
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '')
+export const DEV_API_URL = 'http://127.0.0.1:8000'
+
+/** Em produção a URL da API é obrigatória: não há fallback silencioso para o loopback. */
+export function resolveApiUrl(configured: string | undefined, production: boolean): string {
+  if (!configured && production) {
+    throw new Error('VITE_API_URL não definida: configure a URL da API antes de gerar o build de produção.')
+  }
+  return (configured || DEV_API_URL).replace(/\/+$/, '')
+}
+
+export const API_URL = resolveApiUrl(import.meta.env.VITE_API_URL, import.meta.env.PROD)
 
 export interface FieldIssue {
   loc: (string | number)[]

@@ -1,4 +1,5 @@
 .back {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -189,6 +190,20 @@
   font-weight: 400 !important;
   color: var(--ink-2);
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 1039px) {
+  .aside {
+    display: contents;
+  }
+
+  .aside > :first-child {
+    order: -1;
+  }
+
+  .layout > .primary {
+    display: contents;
+  }
 }
 
 @media (min-width: 1040px) {

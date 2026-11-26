@@ -87,3 +87,12 @@ describe('pendingSuggestion', () => {
     expect(pendingSuggestion(undefined)).toBeNull()
   })
 })
+
+describe('ação primária única', () => {
+  it('rebaixa "Publicar resposta" a secundário enquanto há sugestão ativa', async () => {
+    const { ReplyComposer } = await import('./Workspace')
+    const { makeTicket: ticketFixture } = await import('../../test/render')
+    renderWithProviders(<ReplyComposer ticket={ticketFixture()} onDone={() => undefined} demoted />, { session: agentSession })
+    expect(screen.getByRole('button', { name: 'Publicar resposta' }).className).toMatch(/secondary/)
+  })
+})

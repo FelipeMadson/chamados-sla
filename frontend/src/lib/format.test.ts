@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assigneeLabel, formatDuration, shortId, slaProgress, slaSentence } from './format'
+import { assigneeLabel, countByStatus, formatDuration, shortId, slaProgress, slaSentence } from './format'
 
 describe('formatDuration', () => {
   it.each([
@@ -49,5 +49,14 @@ describe('rótulos', () => {
     expect(assigneeLabel({ assignee: null }, 'a')).toBe('Sem responsável')
     expect(assigneeLabel({ assignee: 'a' }, 'a')).toBe('Você')
     expect(assigneeLabel({ assignee: 'b' }, 'a')).toBe('Outro atendente')
+  })
+})
+
+describe('countByStatus', () => {
+  it('conta por status e zera os ausentes', () => {
+    const counts = countByStatus([{ status: 'aberto' }, { status: 'aberto' }, { status: 'encerrado' }])
+    expect(counts.aberto).toBe(2)
+    expect(counts.encerrado).toBe(1)
+    expect(counts.respondido).toBe(0)
   })
 })

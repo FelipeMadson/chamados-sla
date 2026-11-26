@@ -106,7 +106,7 @@ export function ArticlesPage() {
             </p>
             <ul className={styles.results}>
               {query.data.map(article => (
-                <li key={article.id} className={`${ui.panel} ${styles.article}`}>
+                <li key={article.id} id={`artigo-${article.id}`} className={`${ui.panel} ${styles.article}`}>
                   <div className={styles.articleHead}>
                     <h2 className={styles.articleTitle}>{article.title}</h2>
                     <span className={styles.category}>{article.category}</span>

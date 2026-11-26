@@ -37,6 +37,7 @@ npm run dev        # http://localhost:5174 (origem já liberada no CORS da API)
 - **Estados completos** em todas as telas: carregando, vazio, erro (com nova tentativa e aviso de limite `Retry-After`) e sucesso.
 - **Revisão humana:** a sugestão nunca é enviada sozinha; o atendente aceita, edita ou descarta.
 - **Acessível:** navegação por teclado, foco visível, link "pular para o conteúdo", rótulos em todos os campos.
+- **Produção:** o build exige `VITE_API_URL` (sem ela a aplicação falha com erro claro em vez de usar `127.0.0.1`). Configure também uma **Content-Security-Policy** no host estático (por exemplo `default-src 'self'; connect-src 'self' <URL da API>`), pois o Vite não a define.
 - **Sugestões simuladas:** nesta demonstração a sugestão vem do `MockProvider` do backend (texto montado a partir de um artigo da base, sem modelo de linguagem externo) e a interface a marca como "Sugestão simulada".
 
 ### Telas

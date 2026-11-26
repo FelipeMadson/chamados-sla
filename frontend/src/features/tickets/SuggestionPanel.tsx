@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { BookOpen, Check, LoaderCircle, PenLine, RotateCw, Sparkles, X } from 'lucide-react'
 import type { DecisionKind } from '../../lib/types'
 import { LIMITS, charCount, requiredText } from '../../lib/validation'
@@ -115,7 +116,10 @@ export function SuggestionPanel({ ticketId, pending, onDone }: Props) {
             <span className={styles.source}>
               <BookOpen size={14} aria-hidden="true" />
               <span>
-                Fonte: <strong>{pending.article_title}</strong>
+                Fonte:{' '}
+                <Link to={`/base#artigo-${pending.article_id}`}>
+                  <strong>{pending.article_title}</strong>
+                </Link>
                 {pending.category && <span className={styles.category}> · {pending.category}</span>}
               </span>
             </span>

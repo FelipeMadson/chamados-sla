@@ -25,7 +25,10 @@
 }
 
 .button:disabled {
-  opacity: 0.55;
+  background: oklch(0.91 0.008 250);
+  border-color: var(--line);
+  color: oklch(0.45 0.015 258);
+  cursor: not-allowed;
 }
 
 .button svg {
@@ -207,5 +210,12 @@ select.input {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (pointer: coarse), (max-width: 879px) {
+  .small {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

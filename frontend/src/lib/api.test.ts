@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse } from '../test/render'
-import { ApiError, request, tokenSubject } from './api'
+import { ApiError, request, resolveApiUrl, tokenSubject } from './api'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -85,5 +85,15 @@ describe('tokenSubject', () => {
     expect(tokenSubject(`h.${payload}.s`)).toBe('user-1')
     expect(tokenSubject('sem-pontos')).toBeNull()
     expect(tokenSubject('h.%%%.s')).toBeNull()
+  })
+})
+
+describe('resolveApiUrl', () => {
+  it('falha em produção sem VITE_API_URL', () => {
+    expect(() => resolveApiUrl(undefined, true)).toThrow(/VITE_API_URL/)
+  })
+  it('usa o loopback só em desenvolvimento e remove a barra final', () => {
+    expect(resolveApiUrl(undefined, false)).toBe('http://127.0.0.1:8000')
+    expect(resolveApiUrl('https://api.exemplo.dev/', true)).toBe('https://api.exemplo.dev')
   })
 })

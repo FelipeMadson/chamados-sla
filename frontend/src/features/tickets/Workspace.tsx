@@ -10,7 +10,16 @@ import { useTicketAction } from './queries'
 import styles from './TicketPage.module.css'
 
 /** Resposta manual: sempre disponível ao responsável, com ou sem sugestão. */
-export function ReplyComposer({ ticket, onDone }: { ticket: Ticket; onDone: (message: string) => void }) {
+export function ReplyComposer({
+  ticket,
+  onDone,
+  demoted = false,
+}: {
+  ticket: Ticket
+  onDone: (message: string) => void
+  /** Há sugestão ativa: a resposta manual deixa de ser a ação primária. */
+  demoted?: boolean
+}) {
   const ids = useId()
   const action = useTicketAction(ticket.id)
   const [text, setText] = useState('')
@@ -56,7 +65,7 @@ export function ReplyComposer({ ticket, onDone }: { ticket: Ticket; onDone: (mes
       </Field>
       {action.isError && <ActionError error={action.error} />}
       <div className={styles.composerActions}>
-        <button type="submit" className={`${ui.button} ${ui.primary} ${ui.small}`} disabled={action.isPending}>
+        <button type="submit" className={`${ui.button} ${demoted ? ui.secondary : ui.primary} ${ui.small}`} disabled={action.isPending}>
           {action.isPending ? (
             <LoaderCircle size={14} className={ui.spin} aria-hidden="true" />
           ) : (

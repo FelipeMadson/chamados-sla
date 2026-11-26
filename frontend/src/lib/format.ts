@@ -69,3 +69,10 @@ export function assigneeLabel(ticket: Pick<Ticket, 'assignee'>, userId: string |
   if (!ticket.assignee) return 'Sem responsável'
   return ticket.assignee === userId ? 'Você' : 'Outro atendente'
 }
+
+/** Conta chamados por status; só é exata quando a lista carregada está completa. */
+export function countByStatus(tickets: { status: TicketStatus }[]): Record<TicketStatus, number> {
+  const counts = Object.fromEntries(Object.keys(STATUS_LABEL).map(key => [key, 0])) as Record<TicketStatus, number>
+  for (const ticket of tickets) counts[ticket.status] += 1
+  return counts
+}
