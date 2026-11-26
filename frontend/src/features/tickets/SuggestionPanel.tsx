@@ -117,7 +117,7 @@ export function SuggestionPanel({ ticketId, pending, onDone }: Props) {
               <BookOpen size={14} aria-hidden="true" />
               <span>
                 Fonte:{' '}
-                <Link to={`/base#artigo-${pending.article_id}`}>
+                <Link to={`/base?${new URLSearchParams({ q: pending.article_title })}#artigo-${pending.article_id}`}>
                   <strong>{pending.article_title}</strong>
                 </Link>
                 {pending.category && <span className={styles.category}> · {pending.category}</span>}

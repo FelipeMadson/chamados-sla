@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Search } from 'lucide-react'
@@ -26,6 +26,12 @@ export function ArticlesPage() {
     enabled: valid,
     staleTime: 5 * 60_000,
   })
+
+  useEffect(() => {
+    if (query.data && window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'center' })
+    }
+  }, [query.data])
 
   function search(next: string) {
     const clean = next.trim()
