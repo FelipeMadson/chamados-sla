@@ -1,0 +1,81 @@
+{
+  "name": "Chamados SLA - Receber encerramento",
+  "nodes": [
+    {
+      "name": "Receber encerramento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chamados-sla",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "03df73b0-4fac-4ac8-8372-5c68eced0000"
+    },
+    {
+      "name": "Validar assinatura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { createHmac, timingSafeEqual } = require('crypto');\nconst item = $input.first();\nconst headers = item.json.headers ?? {};\nconst timestamp = headers['x-sla-timestamp'];\nconst signature = headers['x-sla-signature'];\nconst key = $env.WEBHOOK_SECRET;\nlet valid = false;\nif (typeof key === 'string' && Buffer.byteLength(key) >= 32 &&\n    typeof timestamp === 'string' && /^\\d{10}$/.test(timestamp) &&\n    Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300 &&\n    typeof signature === 'string' && /^sha256=[a-f0-9]{64}$/.test(signature) &&\n    item.binary?.data) {\n  const body = await this.helpers.getBinaryDataBuffer(0, 'data');\n  const expected = createHmac('sha256', key).update(timestamp + '.').update(body).digest();\n  valid = timingSafeEqual(expected, Buffer.from(signature.slice(7), 'hex'));\n}\nreturn [{ json: { accepted: valid } }];"
+      },
+      "id": "03df73b0-4fac-4ac8-8372-5c68eced0001"
+    },
+    {
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { accepted: $json.accepted } }}",
+        "options": {
+          "responseCode": "={{ $json.accepted ? 200 : 401 }}"
+        }
+      },
+      "id": "03df73b0-4fac-4ac8-8372-5c68eced0002"
+    }
+  ],
+  "connections": {
+    "Receber encerramento": {
+      "main": [
+        [
+          {
+            "node": "Validar assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar assinatura": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
