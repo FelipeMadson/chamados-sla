@@ -43,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=config.cors_origins,
         allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Retry-After"],
     )
     app.middleware("http")(system.secure_headers)
     app.add_exception_handler(RequestValidationError, system.validation_error)
