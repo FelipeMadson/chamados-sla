@@ -43,7 +43,7 @@ Suba a API e a seed (ver [backend/README.md](backend/README.md)) e, em outro ter
 ```sh
 cd frontend
 npm ci
-npm run dev        # http://localhost:5174 (inclua `http://localhost:5174` em `CORS_ORIGINS`; o exemplo traz 5173)
+npm run dev        # http://localhost:5174 (já liberado em `CORS_ORIGINS` no .env.example)
 ```
 
 `VITE_API_URL` aponta para a API (padrão `http://127.0.0.1:8000`). Os logins de demonstração são `solicitante.demo` e `atendente.demo`, com as senhas definidas em `backend/.env`.
