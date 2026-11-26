@@ -1,10 +1,14 @@
+from datetime import UTC, datetime, timedelta
+from uuid import NAMESPACE_URL, uuid5
+
 from argon2 import PasswordHasher
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from .config import Settings
-from .models import Article, User
+from .models import Article, Event, Ticket, User
+from .services.sla import HOURS
 
 ARTICLES = [
     ("VPN", "Rede", "reconecte a VPN e confirme o perfil de acesso no portal interno."),
@@ -45,6 +49,44 @@ ARTICLES = [
     ),
 ]
 
+# (slug, title, priority, hours since opened, status)
+TICKETS = [
+    ("estourado-vpn", "VPN indisponível para o financeiro", "alta", 5, "aberto"),
+    ("risco-alta", "Impressora do setor fora da rede", "alta", 3.4, "aberto"),
+    ("risco-media", "Licença de software pendente", "media", 19, "aberto"),
+    ("no-prazo", "Monitor sem imagem na recepção", "baixa", 2, "aberto"),
+]
+
+
+def seed_tickets(db: Session, now: datetime) -> None:
+    owner = db.scalar(select(User.id).where(User.login == "solicitante.demo"))
+    if owner is None:
+        return
+    for slug, title, priority, age, status in TICKETS:
+        opened = now - timedelta(hours=age)
+        ticket_id = uuid5(NAMESPACE_URL, f"chamados-sla/demo/{slug}")
+        values = {
+            "created": opened,
+            "deadline": opened + timedelta(hours=HOURS[priority]),
+        }
+        db.execute(
+            insert(Ticket)
+            .values(
+                id=ticket_id,
+                owner=owner,
+                title=title,
+                description="Exemplo fictício de chamado para demonstração.",
+                priority=priority,
+                status=status,
+                **values,
+            )
+            .on_conflict_do_update(index_elements=[Ticket.id], set_=values)
+        )
+        if db.scalar(select(Event.id).where(Event.ticket == ticket_id)) is None:
+            db.add(
+                Event(ticket=ticket_id, actor=owner, kind="aberto", at=opened, data={})
+            )
+
 
 def main() -> None:
     config = Settings()  # type: ignore[call-arg]
@@ -78,6 +120,7 @@ def main() -> None:
                 )
                 .on_conflict_do_nothing(index_elements=[Article.id])
             )
+        seed_tickets(db, datetime.now(UTC))
     engine.dispose()
 
 

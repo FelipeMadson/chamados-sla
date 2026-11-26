@@ -18,8 +18,8 @@ async def secure_headers(
 ) -> Response:
     try:
         response = await call_next(request)
-    except Exception:  # noqa: BLE001 - sanitize errors at the HTTP boundary
-        logger.error("Falha interna na API")
+    except Exception:
+        logger.exception("Falha interna na API")
         response = JSONResponse({"detail": "Falha interna"}, status_code=500)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"

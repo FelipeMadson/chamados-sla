@@ -7,10 +7,13 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.config import Settings
 from app.main import create_app
+from app.models import LoginBucket
 from app.services.sla import clock
 
 
@@ -103,3 +106,56 @@ def test_account_limit_across_peers(demo: Any, jwt_key: str) -> None:
             )
             assert response.status_code == (401 if attempt < 24 else 429)
         assert response.headers["Retry-After"] == "43"
+
+
+def _app(jwt_key: str, now: datetime) -> Any:
+    app = create_app(
+        Settings(
+            database_url=os.environ["TEST_DATABASE_URL"], jwt_secret=SecretStr(jwt_key)
+        )
+    )
+    app.dependency_overrides[clock] = lambda: now
+    app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["192.0.2.1"])
+    return app
+
+
+def _buckets() -> dict[str, int]:
+    engine = create_engine(os.environ["TEST_DATABASE_URL"])
+    with Session(engine) as db:
+        rows = db.execute(select(LoginBucket.key, LoginBucket.attempts)).all()
+    engine.dispose()
+    return {key: attempts for key, attempts in rows}
+
+
+def test_valid_login_does_not_consume_pair_or_login(demo: Any) -> None:
+    # the demo fixture logged in 4 users with valid passwords: only "ip" counted
+    buckets = _buckets()
+    assert list(buckets.values()) == [4]
+
+
+def test_failures_from_many_ips_do_not_lock_demo_account(
+    demo: Any, jwt_key: str
+) -> None:
+    now = datetime.now(UTC).replace(second=17, microsecond=0)
+    with TestClient(_app(jwt_key, now), client=("192.0.2.1", 1)) as client:
+        for attempt in range(30):
+            headers = {"X-Forwarded-For": f"198.51.100.{attempt + 1}"}
+            response = client.post(
+                "/api/v1/auth/login",
+                headers=headers,
+                json={"login": "solicitante.demo", "password": "incorreta"},
+            )
+            assert response.status_code == 401
+
+
+def test_same_ip_demo_account_hits_pair_limit(demo: Any, jwt_key: str) -> None:
+    now = datetime.now(UTC).replace(second=17, microsecond=0)
+    with TestClient(_app(jwt_key, now), client=("192.0.2.9", 1)) as client:
+        codes = [
+            client.post(
+                "/api/v1/auth/login",
+                json={"login": "atendente.demo", "password": "incorreta"},
+            ).status_code
+            for _ in range(9)
+        ]
+    assert codes == [401] * 8 + [429]

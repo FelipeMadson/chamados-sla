@@ -40,7 +40,11 @@ def notify(config: Settings, ticket_id: UUID, closed: datetime) -> None:
     )
     try:
         httpx.post(
-            str(config.webhook_url), content=body, headers=headers, timeout=2
+            str(config.webhook_url),
+            content=body,
+            headers=headers,
+            timeout=2,
+            follow_redirects=False,
         ).raise_for_status()
     except httpx.HTTPError:
         logger.warning("Falha na entrega do webhook de encerramento")

@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     forwarded_allow_ips: str = "127.0.0.1"
     llm_api_key: SecretStr | None = None
     llm_model: str = ""
+    demo_logins: list[str] = ["solicitante.demo", "atendente.demo"]
     webhook_url: AnyHttpUrl | None = None
     webhook_secret: SecretStr | None = None
     demo_requester_password: SecretStr | None = None
@@ -27,6 +28,11 @@ class Settings(BaseSettings):
             raise ValueError("JWT_SECRET deve ter pelo menos 32 bytes")
         if "*" in self.cors_origins or "null" in self.cors_origins:
             raise ValueError("CORS_ORIGINS exige origens explícitas")
+        if self.webhook_url and (
+            self.webhook_url.scheme != "https"
+            and self.webhook_url.host not in {"localhost", "127.0.0.1", "n8n"}
+        ):
+            raise ValueError("WEBHOOK_URL exige https (exceto localhost/127.0.0.1/n8n)")
         if self.webhook_url and (
             not self.webhook_secret
             or len(self.webhook_secret.get_secret_value().encode()) < 32

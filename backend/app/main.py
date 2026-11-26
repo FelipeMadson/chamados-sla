@@ -38,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.dummy_hash = hasher.hash(token_urlsafe(48))
     app.state.provider = build_provider(config)
+    app.middleware("http")(system.secure_headers)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
@@ -45,7 +46,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
         expose_headers=["Retry-After"],
     )
-    app.middleware("http")(system.secure_headers)
     app.add_exception_handler(RequestValidationError, system.validation_error)
     app.include_router(system.router)
     for router in (auth.router, tickets.router, suggestions.router, articles.router):
