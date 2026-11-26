@@ -1,6 +1,36 @@
 # Chamados SLA
 
-Central de chamados de TI com prazo (SLA) por prioridade e resposta sempre revisada por uma pessoa. API em [`backend/`](backend/README.md) (FastAPI + PostgreSQL), interface em [`frontend/`](frontend/). Contrato: [docs/api.md](docs/api.md) · Decisões: [docs/adr](docs/adr/).
+Central de chamados de TI com **prazo (SLA) por prioridade** e **resposta sempre revisada por uma pessoa**.
+
+## Problema e solução
+
+Filas de suporte perdem prazos quando ninguém vê o que está para vencer, e respostas automáticas sem revisão arriscam informar errado. Este projeto ordena a fila por prazo (alta 4 h, média 24 h, baixa 72 h, em horas corridas), sugere uma resposta a partir da base de conhecimento e **só publica depois que o atendente aceita, edita ou descarta** a sugestão.
+
+## Arquitetura
+
+```text
+Navegador (React + Vite) --HTTPS/JSON, JWT em memória--> API FastAPI --> PostgreSQL 16
+                                                           |-> MockProvider (sugestão, base de artigos)
+                                                           '-> webhook opcional (n8n) ao encerrar
+```
+
+- `backend/`: API FastAPI, migrações Alembic, seed de demonstração ([README](backend/README.md)).
+- `frontend/`: interface React 19 + TypeScript (seção abaixo).
+- `docs/`: [contrato da API](docs/api.md) e [decisões (ADRs)](docs/adr/). `n8n/`: fluxo opcional de notificação.
+
+**Stack:** Python 3.12, FastAPI, SQLAlchemy, Alembic, PostgreSQL 16, Argon2, React 19, TypeScript, Vite, TanStack Query, Vitest, Playwright, Docker Compose, GitHub Actions.
+
+## Como rodar
+
+**Com Docker** (API + banco): copie `.env.example` para `.env`, preencha `POSTGRES_PASSWORD`, `JWT_SECRET` (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) e as senhas de demonstração (12 a 128 caracteres; nenhuma senha vem no repositório) e rode:
+
+```sh
+docker compose up --build -d --wait
+docker compose exec api python -m app.seed
+curl http://127.0.0.1:8000/health
+```
+
+**Sem Docker:** use um PostgreSQL local e siga o [backend/README.md](backend/README.md) (`pip install -r dev.txt`, `alembic upgrade head`, `uvicorn`). Depois suba o frontend como descrito abaixo. Contas de demonstração: `solicitante.demo` e `atendente.demo`, com as senhas que você definiu no `.env`.
 
 ## Frontend
 
@@ -13,7 +43,7 @@ Suba a API e a seed (ver [backend/README.md](backend/README.md)) e, em outro ter
 ```sh
 cd frontend
 npm ci
-npm run dev        # http://localhost:5174 (origem já liberada no CORS da API)
+npm run dev        # http://localhost:5174 (inclua `http://localhost:5174` em `CORS_ORIGINS`; o exemplo traz 5173)
 ```
 
 `VITE_API_URL` aponta para a API (padrão `http://127.0.0.1:8000`). Os logins de demonstração são `solicitante.demo` e `atendente.demo`, com as senhas definidas em `backend/.env`.
@@ -50,3 +80,27 @@ Dados fictícios de demonstração. Desktop 1440 px e mobile 390 px.
 | Fila por prazo | ![Fila](docs/screenshots/02-fila-desktop.png) | ![Fila](docs/screenshots/02-fila-mobile.png) |
 | Detalhe com sugestão | ![Detalhe](docs/screenshots/03-detalhe-sugestao-desktop.png) | ![Detalhe](docs/screenshots/03-detalhe-sugestao-mobile.png) |
 | Base de conhecimento | ![Base](docs/screenshots/04-base-conhecimento-desktop.png) | ![Base](docs/screenshots/04-base-conhecimento-mobile.png) |
+
+## Segurança
+
+Senhas com Argon2; JWT somente em memória no navegador; limites de login por IP e conta ([ADR 004](docs/adr/004-login.md)); CORS com origens explícitas; webhook exige https; segredos só por variável de ambiente (`.env` fora do Git); contêiner sem root. No CI: `bandit`, `pip-audit` e `npm audit`.
+
+## Testes e CI
+
+- Backend: `pytest` com cobertura mínima de 90% em PostgreSQL descartável, `ruff`, `mypy`, `bandit`, `pip-audit` ([workflow](.github/workflows/backend.yml)).
+- Frontend: `npm run check` (typecheck, lint, Vitest, build) e `npm run e2e` contra a API real ([workflow](.github/workflows/frontend.yml)).
+
+## Limitações
+
+- A sugestão é **simulada** (`MockProvider`), sem modelo de linguagem externo.
+- Ainda **sem deploy** público: roda localmente ou via Docker Compose.
+- Sem notificações além do webhook opcional; SLA em horas corridas (sem calendário de expediente).
+- Os dados de demonstração são fictícios.
+
+## Autor
+
+Felipe Madison · [LinkedIn](https://www.linkedin.com/in/felipe-madison/)
+
+## Licença
+
+[MIT](LICENSE)
