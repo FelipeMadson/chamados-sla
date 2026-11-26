@@ -116,9 +116,12 @@ def main() -> None:
                     id=index,
                     title=title,
                     category=category,
-                    body=f"Exemplo fictício: {body}",
+                    body=body,
                 )
-                .on_conflict_do_nothing(index_elements=[Article.id])
+                .on_conflict_do_update(
+                    index_elements=[Article.id],
+                    set_={"title": title, "category": category, "body": body},
+                )
             )
         seed_tickets(db, datetime.now(UTC))
     engine.dispose()
