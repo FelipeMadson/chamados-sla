@@ -1,0 +1,223 @@
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  color: var(--ink-inverse);
+  font-weight: 500;
+  transform: translateY(-160%);
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: oklch(0.982 0.004 250 / 0.92);
+  backdrop-filter: saturate(1.4) blur(8px);
+}
+
+.nav {
+  order: 3;
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin: 0 calc(var(--gutter) * -1) -12px;
+  padding: 0 var(--gutter);
+  width: calc(100% + var(--gutter) * 2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.who {
+  display: none;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.whoText {
+  display: grid;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.whoText strong {
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.whoText small {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: var(--text-s);
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background-color var(--duration) var(--ease-out);
+}
+
+.logout:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.main {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(20px, 3.5vw, 40px) var(--gutter) 64px;
+  outline: none;
+}
+
+@media (min-width: 960px) {
+  .shell {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--space-6);
+    padding: 22px 16px 16px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    background: var(--sunken);
+    backdrop-filter: none;
+  }
+
+  .sidebar > :first-child {
+    padding: 0 8px;
+  }
+
+  .nav {
+    order: 0;
+    flex-direction: column;
+    gap: 2px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .link {
+    padding: 9px 10px;
+    border-bottom: 0;
+    border-radius: var(--radius-m);
+    font-size: var(--text-m);
+  }
+
+  .link:hover {
+    background: oklch(0.935 0.008 250);
+  }
+
+  .active {
+    background: var(--surface);
+    box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line);
+  }
+
+  .active:hover {
+    background: var(--surface);
+  }
+
+  .account {
+    margin-top: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px;
+  }
+
+  .logout {
+    justify-content: center;
+  }
+}

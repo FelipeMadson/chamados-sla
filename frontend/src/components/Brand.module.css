@@ -1,0 +1,58 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.tile {
+  fill: var(--ink);
+}
+
+.ring {
+  fill: none;
+  stroke: oklch(0.45 0.03 258);
+  stroke-width: 2;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--risk-bar);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+
+.hand {
+  stroke: var(--ink-inverse);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.name {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sla {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.inverse {
+  color: var(--ink-inverse);
+}
+
+.inverse .tile {
+  fill: oklch(0.32 0.03 258);
+}
+
+.inverse .sla {
+  color: oklch(0.78 0.015 258);
+}

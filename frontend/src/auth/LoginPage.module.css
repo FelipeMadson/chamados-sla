@@ -1,0 +1,270 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.cover {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: 22px var(--gutter) 28px;
+  background: var(--ink);
+  color: var(--ink-inverse);
+}
+
+.pitch {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 34rem;
+}
+
+.kicker {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: oklch(0.8 0.015 258);
+}
+
+.headline {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.lede {
+  max-width: 46ch;
+  color: oklch(0.85 0.012 258);
+  font-size: var(--text-m);
+}
+
+.legend {
+  display: none;
+}
+
+.legendTitle {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: oklch(0.8 0.015 258);
+}
+
+.legend ul {
+  display: grid;
+  gap: 14px;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-s);
+  color: oklch(0.85 0.012 258);
+}
+
+.legend strong {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-inverse);
+}
+
+.legendTrack {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: oklch(0.32 0.03 258);
+  overflow: hidden;
+}
+
+.legendTrack span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  animation: fill 1100ms var(--ease-out) both;
+}
+
+.legendOk span {
+  width: 42%;
+  background: var(--ok-bar);
+}
+
+.legendRisk span {
+  width: 84%;
+  background: var(--risk-bar);
+  animation-delay: 120ms;
+}
+
+.legendLate span {
+  width: 100%;
+  background: var(--late-bar);
+  animation-delay: 240ms;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  to {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.legendFoot {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid oklch(0.34 0.03 258);
+  font-size: var(--text-s);
+  color: oklch(0.8 0.015 258);
+}
+
+.formSide {
+  display: grid;
+  align-items: start;
+  padding: 28px var(--gutter) 48px;
+}
+
+.formWrap {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.subtitle {
+  margin-top: -8px;
+  color: var(--ink-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.passwordBox {
+  position: relative;
+}
+
+.passwordBox input {
+  padding-right: 48px;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-3);
+  transform: translateY(-50%);
+}
+
+.reveal:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.demo {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.demoList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.demoButton {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  text-align: left;
+  transition:
+    border-color var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out);
+}
+
+.demoButton strong {
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.demoButton span {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  line-height: 1.35;
+}
+
+.demoButton:hover {
+  background: var(--sunken);
+}
+
+.demoActive,
+.demoActive:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.demoHint {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+@media (min-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+
+  .cover {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+    gap: var(--space-6);
+    padding: 36px clamp(36px, 5vw, 72px) 44px;
+  }
+
+  .pitch {
+    align-self: center;
+    gap: var(--space-4);
+  }
+
+  .lede {
+    font-size: var(--text-l);
+  }
+
+  .legend {
+    display: block;
+    max-width: 30rem;
+  }
+
+  .formSide {
+    align-items: center;
+    padding: 48px clamp(32px, 5vw, 72px);
+  }
+}
