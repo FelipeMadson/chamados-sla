@@ -3,8 +3,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from .config import Settings
 from .models import Article, User
-from .services import Settings
 
 ARTICLES = [
     ("VPN", "Rede", "reconecte a VPN e confirme o perfil de acesso no portal interno."),

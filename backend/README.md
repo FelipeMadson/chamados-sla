@@ -8,10 +8,10 @@ docker compose exec api python -m app.seed
 curl http://127.0.0.1:8000/health
 ```
 
-A seed cria `solicitante.demo`, `atendente.demo` e oito artigos fictícios. Use as senhas gravadas no seu ambiente. O Compose aplica as migrações ao iniciar. A aplicação usa um segredo JWT de pelo menos 32 bytes e origens CORS explícitas. A autenticação limita a oito tentativas por origem por minuto. Sirva a API por HTTPS ao expor o serviço fora do loopback.
+A seed cria `solicitante.demo`, `atendente.demo` e oito artigos fictícios. Use as senhas gravadas no seu ambiente. O Compose aplica as migrações ao iniciar. A aplicação usa um segredo JWT de pelo menos 32 bytes e origens CORS explícitas. A autenticação limita por minuto oito tentativas por IP e login, 24 por login e 60 por IP. Para implantação atrás de proxy, configure `FORWARDED_ALLOW_IPS` com os IPs ou CIDRs confirmados dos proxies. O padrão autoriza somente `127.0.0.1`. Use `--proxy-headers` e configure o proxy para controlar `X-Forwarded-For`. [ADR do login](../docs/adr/004-login.md). Sirva a API por HTTPS ao expor o serviço fora do loopback.
 
 O prazo começa na abertura e é calculado em horas corridas. As prioridades alta, média e baixa vencem após 4, 24 e 72 horas, respectivamente. O atendente revisa qualquer sugestão antes da publicação. A integração opcional de encerramento tem entrega de melhor esforço.
 
-Para desenvolvimento, execute de `backend/` com Python 3.12 e PostgreSQL. Instale `pip install -r dev.txt`, copie o exemplo local e ajuste a URL e o segredo. Rode `python -m alembic upgrade head` e `python -m uvicorn app.main:create_app --factory --no-proxy-headers`. Use um banco **descartável e exclusivo** em `TEST_DATABASE_URL` para `pytest --cov=app`. Os testes de integração removem as tabelas que criam.
+Para desenvolvimento, execute de `backend/` com Python 3.12 e PostgreSQL. Instale `pip install -r dev.txt`, copie o exemplo local e ajuste a URL e o segredo. Rode `python -m alembic upgrade head` e `python -m uvicorn app.main:create_app --factory --proxy-headers --env-file .env`. Use um banco **descartável e exclusivo** em `TEST_DATABASE_URL` para `pytest --cov=app`. Os testes de integração removem as tabelas que criam.
 
 [Contrato](../docs/api.md) · [Decisões](../docs/adr/)

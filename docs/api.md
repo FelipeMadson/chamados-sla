@@ -14,10 +14,12 @@ Base `/api/v1`. JSON em UTF-8. Envie `Authorization: Bearer <access_token>` em t
 | POST | `/tickets/{ticket_id}/reply` | Atendente responsável. Recebe `text` e retorna chamado |
 | POST | `/tickets/{ticket_id}/close` | Atendente responsável. Retorna chamado encerrado |
 | GET | `/articles?q=VPN` | Atendente. Retorna lista de artigos com `id`, `title`, `category` e `body` |
-| POST | `/tickets/{ticket_id}/suggestions` | Atendente responsável. Retorna evento de sugestão ou JSON `null` |
+| POST | `/tickets/{ticket_id}/suggestions` | Atendente responsável. Retorna objeto com `status` e `suggestion` |
 | POST | `/tickets/{ticket_id}/suggestions/{suggestion_id}/decision` | Atendente responsável. Retorna evento de revisão |
 
 Chamado contém `id`, `owner`, `assignee` (pode ser nulo), `title`, `description`, `priority` (`alta`, `media`, `baixa`), `status`, `created`, `deadline`, `closed` (pode ser nulo) e `sla` com `seconds_remaining` e `state`. Estados do chamado percorrem `aberto → atribuido → respondido → encerrado`. O atendente responsável pode complementar respostas até o encerramento.
+
+A geração retorna HTTP 200 com `{"status":"ok","suggestion":{...}}` quando o rascunho foi gravado. `{"status":"sem_fonte","suggestion":null}` indica que nenhum artigo correspondeu. `{"status":"indisponivel","suggestion":null}` indica falha do provedor. Nos dois últimos casos, o atendente pode responder manualmente.
 
 Evento contém `id`, `kind`, `actor`, `at` e `data`. Eventos de sugestão contêm `text`, `category`, `article_id`, `article_title` e `simulada`. A revisão recebe `decision` com `aceita`, `editada` ou `descartada`. Envie `text` junto de `editada`. Aceitar ou editar publica a resposta no histórico. O solicitante recebe apenas eventos públicos de seus chamados.
 
