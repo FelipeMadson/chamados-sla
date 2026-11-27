@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { ApiError } from '../lib/api'
 import type { Ticket, TicketEvent, Token } from '../lib/types'
 import { DEMO_PASSWORD } from './credentials'
-import { demoRequest, resetDemo } from './server'
+import { demoRequest, resetDemo, ticketId } from './server'
 
 async function signIn(login = 'atendente.demo') {
   const token = await demoRequest<Token>('/auth/login', { body: { login, password: DEMO_PASSWORD } })
@@ -21,7 +21,19 @@ async function failure(promise: Promise<unknown>): Promise<ApiError> {
 
 beforeEach(() => resetDemo())
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
 describe('API simulada', () => {
+  it('usa UUIDs válidos com códigos curtos distintos', async () => {
+    const token = await signIn()
+    const queue = await demoRequest<Ticket[]>('/tickets', { token })
+    const ids = [...queue.map(t => t.id), ...queue.map(t => t.owner), ticketId(5), ticketId(6)]
+    expect(ids.every(id => UUID.test(id))).toBe(true)
+    const shorts = queue.map(t => t.id.slice(0, 8).toUpperCase())
+    expect(new Set(shorts).size).toBe(queue.length)
+    expect(new Set([ticketId(5), ticketId(6)].map(id => id.slice(0, 8))).size).toBe(2)
+  })
+
   it('autentica só as duas contas de demonstração', async () => {
     const token = await demoRequest<Token>('/auth/login', {
       body: { login: 'atendente.demo', password: DEMO_PASSWORD },

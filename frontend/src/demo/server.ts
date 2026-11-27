@@ -65,8 +65,10 @@ function isoAfter(base: number, hours: number) {
   return new Date(base + hours * HOUR_MS).toISOString()
 }
 
-function ticketId(n: number) {
-  return `d3m00000-0000-4000-8000-${String(n).padStart(12, '0')}`
+/** UUID v4 válido em hexadecimal; os 8 primeiros caracteres (código curto) mudam a cada chamado. */
+export function ticketId(n: number) {
+  const head = (0x5eed0000 + n * 0x1357bd).toString(16).padStart(8, '0')
+  return `${head}-0000-4000-8000-${String(n).padStart(12, '0')}`
 }
 
 function pushEvent(id: string, kind: string, actor: string, data: Record<string, unknown> = {}): TicketEvent {
