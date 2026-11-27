@@ -26,7 +26,7 @@ if (!root) throw new Error('Elemento #root ausente em index.html')
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <SessionProvider>
           <App />
         </SessionProvider>

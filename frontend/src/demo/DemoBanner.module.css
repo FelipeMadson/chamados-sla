@@ -1,0 +1,16 @@
+.banner {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  background: #1b2333;
+  color: #e6ebf5;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+:global(#root) {
+  padding-bottom: 2.25rem;
+}

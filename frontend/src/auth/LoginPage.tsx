@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react'
-import { ApiError, login as requestLogin, warmUp } from '../lib/api'
+import { ApiError, DEMO, login as requestLogin, warmUp } from '../lib/api'
 import { LIMITS } from '../lib/validation'
 import { Brand } from '../components/Brand'
 import { Field } from '../components/Field'
@@ -43,6 +43,20 @@ export function LoginPage() {
   const [now, setNow] = useState(() => Date.now())
   const passwordRef = useRef<HTMLInputElement>(null)
   const controller = useRef<AbortController | null>(null)
+
+  // Na demonstração a conta de atendente já vem preenchida; a senha fictícia fica fora do build normal.
+  useEffect(() => {
+    if (!DEMO) return
+    let active = true
+    void import('virtual:demo/credentials').then(({ DEMO_PASSWORD }) => {
+      if (!active) return
+      setLoginValue(current => current || 'atendente.demo')
+      setPassword(current => current || DEMO_PASSWORD)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     warmUp()
@@ -98,9 +112,13 @@ export function LoginPage() {
     }
   }
 
-  function pickDemo(account: string) {
+  async function pickDemo(account: string) {
     setLoginValue(account)
     setError(null)
+    if (DEMO) {
+      const { DEMO_PASSWORD } = await import('virtual:demo/credentials')
+      setPassword(DEMO_PASSWORD)
+    }
     passwordRef.current?.focus()
   }
 
@@ -246,7 +264,7 @@ export function LoginPage() {
                   key={account.login}
                   type="button"
                   className={`${styles.demoButton} ${loginValue === account.login ? styles.demoActive : ''}`}
-                  onClick={() => pickDemo(account.login)}
+                  onClick={() => void pickDemo(account.login)}
                   aria-pressed={loginValue === account.login}
                 >
                   <strong>{account.label}</strong>

@@ -12,7 +12,10 @@ export function resolveApiUrl(configured: string | undefined, production: boolea
   return (configured || DEV_API_URL).replace(/\/+$/, '')
 }
 
-export const API_URL = resolveApiUrl(import.meta.env.VITE_API_URL, import.meta.env.PROD)
+/** Demonstração no navegador (GitHub Pages): a API é simulada em memória e nenhuma rede é usada. */
+export const DEMO = import.meta.env.VITE_DEMO === 'true'
+
+export const API_URL = DEMO ? '' : resolveApiUrl(import.meta.env.VITE_API_URL, import.meta.env.PROD)
 
 export interface FieldIssue {
   loc: (string | number)[]
@@ -75,6 +78,10 @@ export interface RequestOptions {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (DEMO) {
+    const { demoRequest } = await import('virtual:demo/server')
+    return demoRequest<T>(path, options)
+  }
   const headers = new Headers({ Accept: 'application/json' })
   if (options.token) headers.set('Authorization', `Bearer ${options.token}`)
   if (options.body !== undefined) headers.set('Content-Type', 'application/json')
@@ -114,6 +121,7 @@ export function login(credentials: { login: string; password: string }, signal?:
 
 /** Dispara uma requisição leve para acordar a API hospedada em plano gratuito. */
 export function warmUp(): void {
+  if (DEMO) return
   fetch(`${API_URL}/health`, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' }).catch(() => {
     // Apenas aquece o servidor; o login trata falhas reais.
   })

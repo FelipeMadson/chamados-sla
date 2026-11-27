@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
 import { useSession } from '../auth/context'
@@ -10,7 +10,11 @@ import { ArticlesPage } from '../features/articles/ArticlesPage'
 import { NewTicketPage } from '../features/tickets/NewTicketPage'
 import { QueuePage } from '../features/tickets/QueuePage'
 import { TicketPage } from '../features/tickets/TicketPage'
+import { DEMO } from '../lib/api'
 import type { Role } from '../lib/types'
+
+// Só existe no build da demonstração: o import dinâmico sob DEMO é removido do build normal.
+const DemoBanner = DEMO ? lazy(() => import('virtual:demo/banner')) : null
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { session, signOutReason } = useSession()
@@ -68,35 +72,42 @@ function NotFound() {
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route
-        element={
-          <RequireAuth>
-            <AppShell />
-          </RequireAuth>
-        }
-      >
-        <Route index element={<QueuePage />} />
+    <>
+      {DemoBanner && (
+        <Suspense fallback={null}>
+          <DemoBanner />
+        </Suspense>
+      )}
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
         <Route
-          path="chamados/novo"
           element={
-            <RequireRole allow="solicitante">
-              <NewTicketPage />
-            </RequireRole>
+            <RequireAuth>
+              <AppShell />
+            </RequireAuth>
           }
-        />
-        <Route path="chamados/:id" element={<TicketPage />} />
-        <Route
-          path="base"
-          element={
-            <RequireRole allow="atendente">
-              <ArticlesPage />
-            </RequireRole>
-          }
-        />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+        >
+          <Route index element={<QueuePage />} />
+          <Route
+            path="chamados/novo"
+            element={
+              <RequireRole allow="solicitante">
+                <NewTicketPage />
+              </RequireRole>
+            }
+          />
+          <Route path="chamados/:id" element={<TicketPage />} />
+          <Route
+            path="base"
+            element={
+              <RequireRole allow="atendente">
+                <ArticlesPage />
+              </RequireRole>
+            }
+          />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
   )
 }
