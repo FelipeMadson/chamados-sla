@@ -1,5 +1,9 @@
 # Chamados SLA
 
+[![Demo ao vivo](https://img.shields.io/badge/Demo%20ao%20vivo-GitHub%20Pages-1b2333?logo=github)](https://felipemadson.github.io/chamados-sla/)
+
+**[Demo ao vivo](https://felipemadson.github.io/chamados-sla/)**: entre como `atendente.demo` (já preenchido) e atenda a fila. A demo roda **100% no navegador**, com uma API simulada em memória e dados fictícios; nada é salvo em servidor. O backend real (FastAPI + PostgreSQL) roda localmente, como descrito abaixo.
+
 Central de chamados de TI com **prazo (SLA) por prioridade** e **resposta sempre revisada por uma pessoa**.
 
 ## Problema e solução
@@ -48,6 +52,10 @@ npm run dev        # http://localhost:5174 (já liberado em `CORS_ORIGINS` no .e
 
 `VITE_API_URL` aponta para a API (padrão `http://127.0.0.1:8000`). Os logins de demonstração são `solicitante.demo` e `atendente.demo`, com as senhas definidas em `backend/.env`.
 
+### Demo no GitHub Pages
+
+`VITE_DEMO=true npm run build` troca o cliente HTTP por `src/demo/server.ts`, que segue [docs/api.md](docs/api.md) com a mesma seed (1 chamado estourado, 2 em risco, 1 no prazo) e o `MockProvider`. No build normal os módulos da demo viram stubs vazios, então a senha fictícia e a API simulada não entram no bundle. O Pages usa `base` `/chamados-sla/`, CSP em meta tag e um `404.html` que devolve o app para rotas profundas ([workflow](.github/workflows/pages.yml)).
+
 ### Scripts
 
 | Script | O que faz |
@@ -93,7 +101,8 @@ Senhas com Argon2; JWT somente em memória no navegador; limites de login por IP
 ## Limitações
 
 - A sugestão é **simulada** (`MockProvider`), sem modelo de linguagem externo.
-- Ainda **sem deploy** público: roda localmente ou via Docker Compose.
+- A demo pública (GitHub Pages) usa uma **API simulada no navegador** (`VITE_DEMO=true`); o backend FastAPI + PostgreSQL **não tem deploy público** e roda localmente ou via Docker Compose.
+- Na demo, os dados vivem na memória da aba e voltam ao estado inicial ao recarregar a página.
 - Sem notificações além do webhook opcional; SLA em horas corridas (sem calendário de expediente).
 - Os dados de demonstração são fictícios.
 
