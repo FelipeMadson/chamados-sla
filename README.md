@@ -2,6 +2,8 @@
 
 [![Demo ao vivo](https://img.shields.io/badge/Demo%20ao%20vivo-GitHub%20Pages-1b2333?logo=github)](https://felipemadson.github.io/chamados-sla/)
 
+![Fluxo de atendimento no Chamados SLA: login, fila por prazo, sugestão da base e publicação revisada](docs/demo.gif)
+
 **[Demo ao vivo](https://felipemadson.github.io/chamados-sla/)**: entre como `atendente.demo` (já preenchido) e atenda a fila. A demo roda **100% no navegador**, com uma API simulada em memória e dados fictícios; nada é salvo em servidor. O backend real (FastAPI + PostgreSQL) roda localmente, como descrito abaixo.
 
 Central de chamados de TI com **prazo (SLA) por prioridade** e **resposta sempre revisada por uma pessoa**.
