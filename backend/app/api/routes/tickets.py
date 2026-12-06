@@ -52,7 +52,11 @@ def queue(
     return [
         view(ticket, now)
         for ticket in db.scalars(
-            stmt.order_by(Ticket.deadline, Ticket.id).offset(offset).limit(limit)
+            stmt.order_by(
+                (Ticket.status == "encerrado").asc(), Ticket.deadline, Ticket.id
+            )
+            .offset(offset)
+            .limit(limit)
         )
     ]
 

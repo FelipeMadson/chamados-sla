@@ -140,3 +140,21 @@ def test_ticket_validation(demo: Any, overrides: dict[str, str]) -> None:
     assert (
         client.post("/api/v1/tickets", headers=owner, json=payload).status_code == 422
     )
+
+
+def test_queue_lists_open_before_closed(demo: Any) -> None:
+    client, owner, _, agent = demo
+    closed = create_ticket(client, owner)
+    assert client.post(closed + "/assign", headers=agent).status_code == 200
+    reply = {"text": "Final"}
+    assert client.post(closed + "/reply", headers=agent, json=reply).status_code == 200
+    assert client.post(closed + "/close", headers=agent).status_code == 200
+    low = client.post(
+        "/api/v1/tickets",
+        headers=owner,
+        json={"title": "Baixa", "description": "Detalhes", "priority": "baixa"},
+    )
+    assert low.status_code == 201, low.text
+    queue = client.get("/api/v1/tickets", headers=agent).json()
+    assert [item["status"] for item in queue] == ["aberto", "encerrado"]
+    assert queue[0]["id"] == low.json()["id"]
