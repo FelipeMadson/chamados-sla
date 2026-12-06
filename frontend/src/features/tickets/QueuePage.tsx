@@ -65,6 +65,10 @@ export function QueuePage() {
         )}
       </header>
 
+      <div className="visually-hidden" role="status" aria-live="polite">
+        {query.data ? `${tickets.length} ${tickets.length === 1 ? 'chamado' : 'chamados'}` : ''}
+      </div>
+
       <div className={styles.toolbar}>
         <div className={styles.filters} role="group" aria-label="Filtrar por status">
           <button
