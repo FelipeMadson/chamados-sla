@@ -1,6 +1,8 @@
 # Chamados SLA
 
 [![Demo ao vivo](https://img.shields.io/badge/Demo%20ao%20vivo-GitHub%20Pages-1b2333?logo=github)](https://felipemadson.github.io/chamados-sla/)
+[![Backend](https://github.com/felipemadson/chamados-sla/actions/workflows/backend.yml/badge.svg)](https://github.com/felipemadson/chamados-sla/actions/workflows/backend.yml)
+[![Frontend](https://github.com/felipemadson/chamados-sla/actions/workflows/frontend.yml/badge.svg)](https://github.com/felipemadson/chamados-sla/actions/workflows/frontend.yml)
 
 ![Fluxo de atendimento no Chamados SLA: login, fila por prazo, sugestão da base e publicação revisada](docs/demo.gif)
 
@@ -67,7 +69,7 @@ npm run dev        # http://localhost:5174 (já liberado em `CORS_ORIGINS` no .e
 | `npm run build` | typecheck + build de produção |
 | `npm run e2e` | Playwright contra a **API real** (senhas via `E2E_*_PASSWORD` ou `backend/.env`) |
 | `npm run check` | typecheck + lint + test + build |
-| `node scripts/demo-data.ts` | popula chamados de exemplo pela API pública |
+| `node scripts/demo-data.ts` | popula chamados de exemplo pela API pública (exige Node 22.18+, que executa `.ts` nativamente; o CI usa o Node LTS) |
 | `node scripts/screenshots.ts` | regenera os prints abaixo |
 
 ### Decisões

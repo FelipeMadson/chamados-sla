@@ -1,4 +1,6 @@
 fastapi==0.165.0
+# 1.46 avisa sobre opentelemetry._logs (usado pelo FastAPI) e quebra pytest -W error.
+opentelemetry-api==1.45.3
 uvicorn==0.54.0
 sqlalchemy==2.1.9
 psycopg[binary]==3.3.9

@@ -1,6 +1,6 @@
 /**
  * Popula a API local com chamados de exemplo para demonstração e screenshots.
- * Uso: node scripts/demo-data.ts  (Node 22.6+; senhas via E2E_* ou backend/.env)
+ * Uso: node scripts/demo-data.ts  (Node 22.18+; senhas via E2E_* ou backend/.env)
  * Tudo passa pela API pública: nenhum dado é escrito direto no banco.
  */
 import { agent, requester } from '../e2e/credentials.ts'

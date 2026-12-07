@@ -39,7 +39,7 @@ export function AppShell() {
       <a className={styles.skip} href="#conteudo">
         Pular para o conteúdo
       </a>
-      <header className={styles.sidebar}>
+      <aside className={styles.sidebar} aria-label="Barra lateral">
         <Brand />
         <nav className={styles.nav} aria-label="Navegação principal">
           {nav.map(item => (
@@ -70,7 +70,7 @@ export function AppShell() {
             <span>Sair</span>
           </button>
         </div>
-      </header>
+      </aside>
       <main id="conteudo" className={styles.main} ref={main} tabIndex={-1}>
         <Outlet />
       </main>

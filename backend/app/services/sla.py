@@ -14,7 +14,7 @@ def sla(ticket: Ticket, now: datetime) -> dict[str, int | str]:
     state = "no_prazo"
     if (ticket.closed or now) >= ticket.deadline:
         state = "estourado"
-    elif remaining <= HOURS[ticket.priority] * 3600 / 4:
+    elif ticket.closed is None and remaining <= HOURS[ticket.priority] * 3600 / 4:
         state = "em_risco"
     return {"seconds_remaining": remaining, "state": state}
 
